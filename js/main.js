@@ -118,5 +118,41 @@ addEventListener('beforeprint',()=>showAll(document.body));
 }
 }
 
+{
+/* click tracking (GoatCounter events): one listener names every click by what was clicked and where.
+   Does nothing while count.js is still loading or when a blocker stops it. */
+const send=(path,title)=>{if(window.goatcounter?.count)goatcounter.count({path,title,event:true})};
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const text=el=>(el.getAttribute('aria-label')||[...el.childNodes].map(n=>n.textContent).join(' ')).trim().replace(/\s+/g,' ');
+/* place = the header, or the id of the nearest section / sub-chapter around the element */
+const where=el=>el.closest('header')?'hlavicka':el.parentElement?.closest('[id]:not(#obsah)')?.id||'stranka';
+document.addEventListener('click',e=>{
+const t=e.target;if(!(t instanceof Element))return;
+let el;
+if((el=t.closest('a[href]'))){
+const h=el.getAttribute('href'),label=text(el);
+if(h.startsWith('tel:'))return send('telefon-'+where(el),label);
+if(h.startsWith('mailto:'))return send('email-'+where(el),label);
+if(h.startsWith('#')){
+const id=h.slice(1);
+if(el.matches('.skip'))return send('preskocit-na-obsah',label);
+if(el.matches('.logo'))return send('logo',label);
+if(el.closest('.top nav'))return send('menu-'+id,label);
+if(el.closest('.toc'))return send('rozcestnik-'+id,el.querySelector('strong')?.textContent||label);
+if(el.closest('.side'))return send('podmenu-'+id,label);
+if(el.matches('.totop'))return send('nahoru-'+where(el),label);
+return send('odkaz-'+id+'-'+where(el),label);
+}
+return send('odkaz-'+slug(el.hostname||h),label);
+}
+if((el=t.closest('.zoom'))){
+const img=el.querySelector('img');
+return send(img.getAttribute('src').split('/').pop().replace(/\.\w+$/,''),img.alt);
+}
+if((el=t.closest('.loc[data-name]')))return send('lokalita-'+slug(el.dataset.name),el.dataset.name);
+if(t.closest('.peek-b'))return send('chameleon-krmeni','Schovávající se chameleon');
+});
+}
+
 /* printing: lazy images below the fold would otherwise print as empty tiles */
 addEventListener('beforeprint',()=>document.querySelectorAll('img[loading="lazy"]').forEach(i=>{i.loading='eager'}));
