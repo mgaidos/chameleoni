@@ -7,12 +7,16 @@
 <meta name="description" content="Praktický průvodce chovem chameleona pardálího z chovu ChameLeOn: terárium, výběr chameleona, krmení a napájení. Kontakt: Lenka Ondrušová, Veselí nad Moravou.">
 <meta name="theme-color" content="#5c9b49" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1f13" media="(prefers-color-scheme: dark)">
+<link rel="alternate" hreflang="cs" href="https://chameleoni.info/">
+<link rel="alternate" hreflang="de" href="https://chameleoni.info/de/">
+<link rel="alternate" hreflang="x-default" href="https://chameleoni.info/">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(function(m){m.content=t==='dark'?'#0e1f13':'#5c9b49'})}}catch(e){}</script>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/anton-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -24,12 +28,18 @@
 <symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6L7 17M17 7l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M19.8 14.6A8.3 8.3 0 0 1 9.4 4.2a8.3 8.3 0 1 0 10.4 10.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
 <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="top"><div class="wrap">
 <a class="logo" href="#uvod">ChameLeOn</a>
 <nav aria-label="Hlavní navigace"><a href="#prodej">Na prodej</a><a href="#nasi">Naši chameleoni</a><a href="#terarium">Terárium</a><a href="#vyber">Výběr chameleona</a><a href="#krmeni">Krmení</a><a href="#kontakt">Kontakt</a></nav>
+<div class="tools">
+<div class="lang" role="group" aria-label="Jazyk"><a href="./" hreflang="cs" lang="cs" aria-current="page">CS<span class="vh"> – čeština</span></a><a href="de/" hreflang="de" lang="de">DE<span class="vh"> – Deutsch</span></a></div>
+<button class="theme" type="button" aria-pressed="false" hidden><svg class="i-moon" aria-hidden="true"><use href="#moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#sun"/></svg><span class="vh">Tmavý režim</span></button>
+</div>
 <a class="call" href="tel:+420737503994"><svg aria-hidden="true"><use href="#tel"/></svg><span class="call-l">Zavolat</span><span class="call-n">737 503 994</span></a>
 </div></header>
 
@@ -666,7 +676,7 @@
 </div>
 </footer>
 
-<script src="js/main.js?v=8"></script>
+<script src="js/main.js?v=9"></script>
 <script data-goatcounter="https://chameleoni.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 </body>

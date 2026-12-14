@@ -64,6 +64,19 @@ b{font-weight:800}
 .call svg{width:18px;height:18px}
 .call-l{display:none}
 .call:hover{background:var(--no)}
+/* language and theme switches: quiet outlined pills beside the phone button */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tools{display:flex;align-items:center;gap:8px}
+.lang{display:flex;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line)}
+.lang a{display:grid;place-items:center;min-width:46px;min-height:44px;padding:0 4px;border-radius:999px;font-weight:800;font-size:0.875rem;letter-spacing:.06em;text-decoration:none}
+.lang a:hover{background:var(--card)}
+.lang a[aria-current]{background:var(--leaf);color:var(--bandink)}
+.theme{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--deep);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;transition:background-color .2s}
+.theme[hidden]{display:none}
+.theme:hover{background:var(--card)}
+.theme svg{width:20px;height:20px}
+.theme .i-sun,.theme[aria-pressed=true] .i-moon{display:none}
+.theme[aria-pressed=true] .i-sun{display:block}
 .hero{overflow:hidden;background:var(--bg);background:radial-gradient(120% 90% at 80% 30%,light-dark(#fbf9e6,#163020) 0%,var(--bg) 60%)}
 .fern{position:absolute;pointer-events:none;width:clamp(120px,18vw,240px);opacity:.95}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;z-index:1}
@@ -156,6 +169,8 @@ b{font-weight:800}
 .sex .bad{margin:0 0 12px}
 .sched{display:grid;gap:8px;margin:0}
 .sched div{background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:12px;align-items:center}
+/* German day labels ("Alle 2 Tage") need a wider first column */
+:lang(de) .sched div{grid-template-columns:7.6em minmax(0,1fr)}
 .sched strong{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:1.5rem;color:var(--deep);line-height:1.1}
 .sched span{font-size:0.9375rem}
 .steps{counter-reset:s;list-style:none;padding:0!important}
@@ -209,12 +224,14 @@ html{scroll-padding-top:calc(var(--hdr) + 76px)}
 .choose{grid-template-columns:minmax(0,1fr)}
 .choose .acts{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:10px}
 }
-/* six menu items no longer fit beside the logo and phone below ~1060px: menu moves to its own scrolling row */
-@media(max-width:1060px){
+/* the menu, language, theme and phone fit one row only on wide screens: up to ~1380px the phone button
+   shows "Zavolat" instead of the number, below 1240px the menu moves to its own scrolling row */
+@media(max-width:1380px) and (min-width:481px){.call-n{display:none}.call-l{display:inline}}
+@media(max-width:1240px){
 :root{--hdr:104px}
 .top .wrap{flex-wrap:wrap;padding-block:6px}
 .top nav{order:3;margin-left:-8px;width:calc(100% + 16px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
-.call{margin-left:auto}
+.tools{margin-left:auto}
 .top nav a{white-space:nowrap}
 }
 @media(max-width:720px){
@@ -231,6 +248,14 @@ html{scroll-padding-top:calc(var(--hdr) + 76px)}
 .compare th,.compare td{padding:9px 8px}
 .sexpic{float:none;width:min(70%,240px);margin:0 auto 12px}
 .call-n{display:none}.call-l{display:inline}
+/* phones: the language switch shows only the other language */
+.lang{box-shadow:none}.lang a[aria-current]{display:none}.lang a{box-shadow:inset 0 0 0 2px var(--line)}
+}
+/* narrow phones: the phone button keeps its icon, the word stays for screen readers */
+@media(max-width:400px){
+.top .wrap{column-gap:8px}
+.call{padding:0;width:44px;justify-content:center}
+.call-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* chameleons: drawn SVG in the booklet style (ink outline, flat colour); --c-* colours and data-pat patterns per locality */
 .cham-svg{--c-ink:#1f2a1a;display:block;width:100%;height:auto;overflow:visible}
@@ -289,6 +314,7 @@ html{scroll-padding-top:calc(var(--hdr) + 76px)}
 #prodej .chap-h{grid-template-columns:minmax(0,1fr)}
 /* one line at every width: Anton sets this title about 13x its size wide, the column is at most 1240px or 90vw */
 #prodej .chap-h h2{font-size:min(4rem,5.6vw);white-space:nowrap}
+:lang(de) #prodej .chap-h h2{font-size:min(4rem,7.2vw)}
 .ads{position:sticky;top:calc(var(--hdr) + 24px);align-self:start;display:flex;flex-direction:column;gap:8px}
 .ads a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:8px 12px 8px 8px;border-radius:16px;text-decoration:none;background:color-mix(in srgb,var(--card) 16%,transparent);transition:background-color .2s,color .2s}
 .ads img{width:72px;height:72px;border-radius:12px;object-fit:cover}
@@ -379,7 +405,7 @@ html:has(.fs[open]){overflow:hidden}
 .pics{position:static}
 }
 @media(max-width:380px){.facts dd{font-size:1.1875rem}}
-@media(prefers-reduced-motion:reduce){.pics-b,.ads a,.pics-th button,.pics-full,.fs-x{transition:none}}
+@media(prefers-reduced-motion:reduce){.pics-b,.ads a,.pics-th button,.pics-full,.fs-x,.theme{transition:none}}
 /* scroll reveal: classes are added by js/main.js only to content below the first screen,
    so without JS or with reduced motion everything is simply visible */
 @media screen and (prefers-reduced-motion:no-preference){

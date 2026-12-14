@@ -1,3 +1,33 @@
+/* the same script serves the Czech page and the German one in /de/: only these strings differ */
+const DE=document.documentElement.lang==='de';
+const T=DE?{
+lb:'Vergrößertes Bild',close:'Schließen',zoom:'Vergrößern: ',fs:'Fotos im Vollbild',prev:'Vorheriges Foto',next:'Nächstes Foto',
+zoomN:(i,a)=>`Foto ${i} vergrößern: ${a}`,full:'Im Vollbild anzeigen',photo:(i,a)=>`Foto ${i}: ${a}`,
+toDark:'Zum dunklen Modus wechseln',toLight:'Zum hellen Modus wechseln'
+}:{
+lb:'Zvětšený obrázek',close:'Zavřít',zoom:'Zvětšit: ',fs:'Fotografie na celou obrazovku',prev:'Předchozí fotografie',next:'Další fotografie',
+zoomN:(i,a)=>`Zvětšit fotografii ${i}: ${a}`,full:'Zobrazit na celou obrazovku',photo:(i,a)=>`Fotografie ${i}: ${a}`,
+toDark:'Přepnout na tmavý režim',toLight:'Přepnout na světlý režim'
+};
+
+{
+/* light / dark switch: follows the system until the visitor picks one, the pick is remembered
+   (the inline script in <head> applies it before the first paint) */
+const root=document.documentElement,btn=document.querySelector('.theme');
+const sys=matchMedia('(prefers-color-scheme: dark)');
+const metas=[...document.querySelectorAll('meta[name="theme-color"]')];
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':sys.matches;
+const sync=()=>{const d=dark();btn.setAttribute('aria-pressed',String(d));btn.title=d?T.toLight:T.toDark;
+metas.forEach(m=>{const md=root.dataset.theme?d:/dark/.test(m.media);m.content=md?'#0e1f13':'#5c9b49'})};
+if(btn){
+btn.hidden=false;sync();
+btn.addEventListener('click',()=>{const t=dark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}sync()});
+sys.addEventListener?.('change',sync);
+}
+/* language switch: both pages share section ids, so the visitor lands on the same place */
+document.querySelectorAll('.lang a:not([aria-current])').forEach(a=>a.addEventListener('click',()=>{a.href=a.getAttribute('href').split('#')[0]+location.hash}));
+}
+
 {
 /* sub-chapter scroll-spy: highlights the current item, clears it when you leave the chapter,
    keeps the active pill visible in the horizontally scrolling mobile bar */
@@ -23,8 +53,8 @@ const figs=document.querySelectorAll('.tiles figure');
 if(figs.length&&'HTMLDialogElement' in window){
 const dlg=document.createElement('dialog');
 dlg.className='lb';
-dlg.setAttribute('aria-label','Zvětšený obrázek');
-dlg.innerHTML='<figure><img alt=""><figcaption></figcaption></figure><button class="x" type="button" aria-label="Zavřít"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg></button>';
+dlg.setAttribute('aria-label',T.lb);
+dlg.innerHTML=`<figure><img alt=""><figcaption></figcaption></figure><button class="x" type="button" aria-label="${T.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg></button>`;
 document.body.append(dlg);
 const big=dlg.querySelector('img'),cap=dlg.querySelector('figcaption');
 dlg.querySelector('.x').addEventListener('click',()=>dlg.close());
@@ -32,7 +62,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 figs.forEach(f=>{
 const img=f.querySelector('img'),txt=f.querySelector('figcaption')?.textContent||img.alt;
 const b=document.createElement('button');
-b.type='button';b.className='zoom';b.setAttribute('aria-label','Zvětšit: '+img.alt);
+b.type='button';b.className='zoom';b.setAttribute('aria-label',T.zoom+img.alt);
 img.replaceWith(b);b.append(img);
 b.addEventListener('click',()=>{
 big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=txt;
@@ -75,10 +105,10 @@ l.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(l)});
 /* peeking chameleon in Krmení: decorative (hidden from assistive tech), new colours each time it comes out */
 const band=document.getElementById('krmeni');
 if(band&&src&&locs.length){
-band.querySelector(':scope > .fern')?.remove();
+const fern=band.querySelector(':scope > .fern'),fernSrc=fern?.getAttribute('src')||'img/foto-01.webp';fern?.remove();
 const svg=fresh('peek');svg.querySelectorAll('.br').forEach(x=>x.remove());
 const box=document.createElement('div');box.className='peek';box.setAttribute('aria-hidden','true');
-box.innerHTML='<button class="peek-b" type="button" tabindex="-1"></button><img class="peek-f" src="img/foto-01.webp" alt="" width="251" height="360">';
+box.innerHTML=`<button class="peek-b" type="button" tabindex="-1"></button><img class="peek-f" src="${fernSrc}" alt="" width="251" height="360">`;
 const btn=box.querySelector('button');btn.append(svg);band.append(box);
 let shy=false,n=3;const next=()=>locs[n++%locs.length];
 paint(box,next());
@@ -127,8 +157,8 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let fs;
 const viewer=()=>{
 if(fs)return fs;
-const d=document.createElement('dialog');d.className='fs';d.setAttribute('aria-label','Fotografie na celou obrazovku');
-d.innerHTML='<div class="fs-track" tabindex="-1"></div><button class="pics-b prev" type="button" aria-label="Předchozí fotografie"><svg aria-hidden="true"><use href="#prev"/></svg></button><button class="pics-b next" type="button" aria-label="Další fotografie"><svg aria-hidden="true"><use href="#next"/></svg></button><p class="fs-n" aria-live="polite"></p><button class="fs-x" type="button" aria-label="Zavřít"><svg aria-hidden="true"><use href="#no"/></svg></button>';
+const d=document.createElement('dialog');d.className='fs';d.setAttribute('aria-label',T.fs);
+d.innerHTML=`<div class="fs-track" tabindex="-1"></div><button class="pics-b prev" type="button" aria-label="${T.prev}"><svg aria-hidden="true"><use href="#prev"/></svg></button><button class="pics-b next" type="button" aria-label="${T.next}"><svg aria-hidden="true"><use href="#next"/></svg></button><p class="fs-n" aria-live="polite"></p><button class="fs-x" type="button" aria-label="${T.close}"><svg aria-hidden="true"><use href="#no"/></svg></button>`;
 document.body.append(d);
 const t=d.querySelector('.fs-track'),n=d.querySelector('.fs-n');
 fs={d,t,cur:0,count:0,onClose:null};
@@ -178,15 +208,15 @@ const view=document.createElement('div');view.className='pics-view';
 track.replaceWith(view);view.append(track);
 const imgs=slides.map(f=>f.querySelector('img'));
 /* every photo opens full screen: wrapped in a button so it works from the keyboard too */
-imgs.forEach((img,i)=>{const z=document.createElement('button');z.type='button';z.className='pics-z';z.setAttribute('aria-label',`Zvětšit fotografii ${i+1}: ${img.alt}`);img.replaceWith(z);z.append(img)});
+imgs.forEach((img,i)=>{const z=document.createElement('button');z.type='button';z.className='pics-z';z.setAttribute('aria-label',T.zoomN(i+1,img.alt));img.replaceWith(z);z.append(img)});
 const full=i=>{if(!('HTMLDialogElement' in window))return;openFs(imgs,i,k=>{track.scrollLeft=k*track.clientWidth;mark(k)})};
 track.addEventListener('click',e=>{const z=e.target.closest('.pics-z');if(z)full([...track.querySelectorAll('.pics-z')].indexOf(z))});
 const btn=(cls,label,icon)=>{const b=document.createElement('button');b.type='button';b.className='pics-b '+cls;b.setAttribute('aria-label',label);b.innerHTML=`<svg aria-hidden="true"><use href="#${icon}"/></svg>`;view.append(b);return b};
-const prev=btn('prev','Předchozí fotografie','prev'),next=btn('next','Další fotografie','next');
-const fb=btn('pics-full','Zobrazit na celou obrazovku','full');fb.classList.remove('pics-b');fb.addEventListener('click',()=>full(cur));
+const prev=btn('prev',T.prev,'prev'),next=btn('next',T.next,'next');
+const fb=btn('pics-full',T.full,'full');fb.classList.remove('pics-b');fb.addEventListener('click',()=>full(cur));
 const count=document.createElement('p');count.className='pics-n';count.setAttribute('aria-live','polite');view.append(count);
 const th=document.createElement('div');th.className='pics-th';
-const thumbs=slides.map((f,i)=>{const img=f.querySelector('img');const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Fotografie ${i+1}: ${img.alt}`);
+const thumbs=slides.map((f,i)=>{const img=f.querySelector('img');const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',T.photo(i+1,img.alt));
 const t=document.createElement('img');t.src=img.getAttribute('src').replace(/\.webp$/,'-n.webp');t.alt='';t.width=t.height=60;t.loading='lazy';b.append(t);th.append(b);return b});
 pics.append(th);
 /* a single photo still opens full screen, it just needs no arrows, counter or thumbnails */
@@ -209,7 +239,8 @@ if(!ad.hidden&&shop.closest('#prodej'))slides[0].querySelector('img').loading='e
 {
 /* click tracking (GoatCounter events): one listener names every click by what was clicked and where.
    Does nothing while count.js is still loading or when a blocker stops it. */
-const send=(path,title)=>{if(window.goatcounter?.count)goatcounter.count({path,title,event:true})};
+/* events from the German page start with de- */
+const send=(path,title)=>{if(window.goatcounter?.count)goatcounter.count({path:(DE?'de-':'')+path,title,event:true})};
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const text=el=>(el.getAttribute('aria-label')||[...el.childNodes].map(n=>n.textContent).join(' ')).trim().replace(/\s+/g,' ');
 /* place = the header, or the id of the nearest section / sub-chapter around the element */
@@ -219,6 +250,7 @@ const t=e.target;if(!(t instanceof Element))return;
 let el;
 if((el=t.closest('a[href]'))){
 const h=el.getAttribute('href'),label=text(el);
+if(el.closest('.lang'))return send('jazyk-'+el.hreflang,label);
 if(h.startsWith('tel:'))return send('telefon-'+where(el),label);
 if(h.startsWith('mailto:'))return send('email-'+where(el),label);
 if(h.startsWith('#')){
@@ -240,6 +272,7 @@ return send(img.getAttribute('src').split('/').pop().replace(/\.\w+$/,''),img.al
 }
 if((el=t.closest('.loc[data-name]')))return send('lokalita-'+slug(el.dataset.name),el.dataset.name);
 if((el=t.closest('.pics-b,.pics-th button,.pics-z,.pics-full,.fs-x')))return send('galerie-'+(el.closest('.ad')?.id||'cela-obrazovka')+'-'+(el.matches('.pics-b')?(el.matches('.next')?'dalsi':'predchozi'):el.matches('.pics-th button')?'nahled':el.matches('.fs-x')?'zavrit':'zvetsit'),el.getAttribute('aria-label'));
+if(t.closest('.theme'))return send('rezim-'+(document.documentElement.dataset.theme==='dark'?'tmavy':'svetly'),'Přepínač režimu');
 if(t.closest('.peek-b'))return send('chameleon-krmeni','Schovávající se chameleon');
 });
 }
