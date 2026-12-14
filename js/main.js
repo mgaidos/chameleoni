@@ -15,7 +15,7 @@ const id=e.target.id,t=top.find(a=>a.getAttribute('href')==='#'+id);
 if(e.isIntersecting){top.forEach(a=>a.removeAttribute('aria-current'));if(t)t.setAttribute('aria-current','location')}
 else{if(t)t.removeAttribute('aria-current');e.target.querySelectorAll('.side a.on').forEach(x=>x.classList.remove('on'))}
 }},{rootMargin:'-45% 0px -50% 0px'});
-document.querySelectorAll('#terarium,#vyber,#krmeni,#kontakt').forEach(el=>chapIO.observe(el));
+document.querySelectorAll('#prodej,#nasi,#terarium,#vyber,#krmeni,#kontakt').forEach(el=>chapIO.observe(el));
 }
 
 {
@@ -119,6 +119,94 @@ addEventListener('beforeprint',()=>showAll(document.body));
 }
 
 {
+/* Na prodej and Naši chameleoni: the left list opens one listing at a time (without JS all listings simply stack),
+   each listing's photos swipe natively (scroll-snap) and the arrows, thumbnails and keys drive the same track */
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* full screen viewer (always the full 1400 px file, not the smaller one the gallery picked from srcset): one dialog for all listings, filled with the open listing's photos */
+let fs;
+const viewer=()=>{
+if(fs)return fs;
+const d=document.createElement('dialog');d.className='fs';d.setAttribute('aria-label','Fotografie na celou obrazovku');
+d.innerHTML='<div class="fs-track" tabindex="-1"></div><button class="pics-b prev" type="button" aria-label="Předchozí fotografie"><svg aria-hidden="true"><use href="#prev"/></svg></button><button class="pics-b next" type="button" aria-label="Další fotografie"><svg aria-hidden="true"><use href="#next"/></svg></button><p class="fs-n" aria-live="polite"></p><button class="fs-x" type="button" aria-label="Zavřít"><svg aria-hidden="true"><use href="#no"/></svg></button>';
+document.body.append(d);
+const t=d.querySelector('.fs-track'),n=d.querySelector('.fs-n');
+fs={d,t,cur:0,count:0,onClose:null};
+const go=i=>{const k=(i+fs.count)%fs.count;t.scrollTo({left:k*t.clientWidth,behavior:calm.matches?'auto':'smooth'})};
+const mark=i=>{fs.cur=i;n.textContent=`${i+1} / ${fs.count}`};
+fs.mark=mark;
+d.querySelector('.prev').addEventListener('click',()=>go(fs.cur-1));
+d.querySelector('.next').addEventListener('click',()=>go(fs.cur+1));
+d.querySelector('.fs-x').addEventListener('click',()=>d.close());
+/* a click on the dark space around the photo closes it, a click on the photo does not */
+t.addEventListener('click',e=>{if(e.target.tagName!=='IMG')d.close()});
+t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);if(i!==fs.cur&&i<fs.count)mark(i)},{passive:true});
+d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(fs.cur+(e.key==='ArrowRight'?1:-1))}});
+d.addEventListener('close',()=>{fs.onClose?.(fs.cur);t.replaceChildren()});
+return fs;
+};
+const openFs=(imgs,i,onClose)=>{
+const v=viewer();v.count=imgs.length;v.onClose=onClose;
+v.t.replaceChildren(...imgs.map(img=>{const f=document.createElement('figure');const c=document.createElement('img');c.src=img.src;c.alt=img.alt;c.width=img.width;c.height=img.height;f.append(c);return f}));
+v.d.querySelectorAll('.pics-b').forEach(b=>{b.hidden=imgs.length<2});
+v.d.showModal();
+v.t.scrollLeft=i*v.t.clientWidth;v.mark(i);v.t.focus({preventScroll:true});
+};
+
+/* the same list + listing pattern serves Na prodej and Naši chameleoni; each list switches only its own cards */
+document.querySelectorAll('.shop').forEach(shop=>{
+const links=[...shop.querySelectorAll('.ads a')];
+const ads=[...shop.querySelectorAll('.ad')];
+shop.classList.add('js-shop');
+const open=(id,scroll)=>{
+const ad=ads.find(a=>a.id===id)||ads[0];if(!ad)return;
+ads.forEach(a=>{a.hidden=a!==ad});
+links.forEach(l=>l.getAttribute('href')==='#'+ad.id?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'));
+if(scroll&&ad.getBoundingClientRect().top>innerHeight*.6)ad.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});
+};
+links.forEach(l=>l.addEventListener('click',e=>{e.preventDefault();const id=l.getAttribute('href').slice(1);history.replaceState(null,'','#'+id);open(id,true)}));
+/* a hash naming another section's card leaves this list as it is */
+const own=()=>{const id=location.hash.slice(1);return ads.some(a=>a.id===id)?id:null};
+open(own()||ads[0]?.id);
+addEventListener('hashchange',()=>{const id=own();if(id)open(id)});
+
+ads.forEach(ad=>{
+const pics=ad.querySelector('.pics'),track=pics?.querySelector('.pics-track');
+const slides=track?[...track.children]:[];
+if(!slides.length)return;
+const view=document.createElement('div');view.className='pics-view';
+track.replaceWith(view);view.append(track);
+const imgs=slides.map(f=>f.querySelector('img'));
+/* every photo opens full screen: wrapped in a button so it works from the keyboard too */
+imgs.forEach((img,i)=>{const z=document.createElement('button');z.type='button';z.className='pics-z';z.setAttribute('aria-label',`Zvětšit fotografii ${i+1}: ${img.alt}`);img.replaceWith(z);z.append(img)});
+const full=i=>{if(!('HTMLDialogElement' in window))return;openFs(imgs,i,k=>{track.scrollLeft=k*track.clientWidth;mark(k)})};
+track.addEventListener('click',e=>{const z=e.target.closest('.pics-z');if(z)full([...track.querySelectorAll('.pics-z')].indexOf(z))});
+const btn=(cls,label,icon)=>{const b=document.createElement('button');b.type='button';b.className='pics-b '+cls;b.setAttribute('aria-label',label);b.innerHTML=`<svg aria-hidden="true"><use href="#${icon}"/></svg>`;view.append(b);return b};
+const prev=btn('prev','Předchozí fotografie','prev'),next=btn('next','Další fotografie','next');
+const fb=btn('pics-full','Zobrazit na celou obrazovku','full');fb.classList.remove('pics-b');fb.addEventListener('click',()=>full(cur));
+const count=document.createElement('p');count.className='pics-n';count.setAttribute('aria-live','polite');view.append(count);
+const th=document.createElement('div');th.className='pics-th';
+const thumbs=slides.map((f,i)=>{const img=f.querySelector('img');const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Fotografie ${i+1}: ${img.alt}`);
+const t=document.createElement('img');t.src=img.getAttribute('src').replace(/\.webp$/,'-n.webp');t.alt='';t.width=t.height=60;t.loading='lazy';b.append(t);th.append(b);return b});
+pics.append(th);
+/* a single photo still opens full screen, it just needs no arrows, counter or thumbnails */
+if(slides.length<2){prev.remove();next.remove();count.remove();th.remove()}
+let cur=0;
+const go=i=>{const n=(i+slides.length)%slides.length;track.scrollTo({left:n*track.clientWidth,behavior:calm.matches?'auto':'smooth'})};
+const mark=i=>{cur=i;count.textContent=`${i+1} / ${slides.length}`;thumbs.forEach((b,k)=>k===i?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))};
+mark(0);
+prev.addEventListener('click',()=>go(cur-1));
+next.addEventListener('click',()=>go(cur+1));
+thumbs.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==cur&&slides[i])mark(i)},{passive:true});
+track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1))}});
+/* the first photo of the open listing near the top of the page is worth loading right away */
+if(!ad.hidden&&shop.closest('#prodej'))slides[0].querySelector('img').loading='eager';
+});
+});
+}
+
+{
 /* click tracking (GoatCounter events): one listener names every click by what was clicked and where.
    Does nothing while count.js is still loading or when a blocker stops it. */
 const send=(path,title)=>{if(window.goatcounter?.count)goatcounter.count({path,title,event:true})};
@@ -140,6 +228,7 @@ if(el.matches('.logo'))return send('logo',label);
 if(el.closest('.top nav'))return send('menu-'+id,label);
 if(el.closest('.toc'))return send('rozcestnik-'+id,el.querySelector('strong')?.textContent||label);
 if(el.closest('.side'))return send('podmenu-'+id,label);
+if(el.closest('.ads'))return send((el.closest('#nasi')?'chameleon-':'inzerat-')+id,el.querySelector('b')?.textContent||label);
 if(el.matches('.totop'))return send('nahoru-'+where(el),label);
 return send('odkaz-'+id+'-'+where(el),label);
 }
@@ -150,6 +239,7 @@ const img=el.querySelector('img');
 return send(img.getAttribute('src').split('/').pop().replace(/\.\w+$/,''),img.alt);
 }
 if((el=t.closest('.loc[data-name]')))return send('lokalita-'+slug(el.dataset.name),el.dataset.name);
+if((el=t.closest('.pics-b,.pics-th button,.pics-z,.pics-full,.fs-x')))return send('galerie-'+(el.closest('.ad')?.id||'cela-obrazovka')+'-'+(el.matches('.pics-b')?(el.matches('.next')?'dalsi':'predchozi'):el.matches('.pics-th button')?'nahled':el.matches('.fs-x')?'zavrit':'zvetsit'),el.getAttribute('aria-label'));
 if(t.closest('.peek-b'))return send('chameleon-krmeni','Schovávající se chameleon');
 });
 }
